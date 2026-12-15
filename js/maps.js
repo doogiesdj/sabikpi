@@ -37,7 +37,7 @@
   }
 
   const geoBase = (extra = {}) => ({
-    map: MAP, roam: false, aspectScale: ASPECT, layoutCenter: ['50%', '50%'], layoutSize: '96%',
+    map: MAP, roam: true, scaleLimit: { min: 1, max: 8 }, aspectScale: ASPECT, layoutCenter: ['50%', '50%'], layoutSize: '96%',
     itemStyle: { areaColor: '#EEF2EC', borderColor: '#FFFFFF', borderWidth: 1.5 },
     emphasis: { disabled: true }, select: { disabled: true },
     label: { show: false }, ...extra,

@@ -75,6 +75,26 @@
     },
   });
 
+  // 지도: 끌어서 이동·두 손가락으로 확대(roam)에 더해, 휴대폰에서 쓰기 쉬운 확대·축소·원래대로 버튼을 단다.
+  const ZOOM_STEP = 1.6;
+  function addMapControls(el, chart, option) {
+    const bar = document.createElement('div');
+    bar.className = 'map-ctrl';
+    bar.innerHTML = '<button type="button" data-z="in" aria-label="지도 확대">+</button>'
+      + '<button type="button" data-z="out" aria-label="지도 축소">−</button>'
+      + '<button type="button" data-z="reset" aria-label="지도 원래대로">↺</button>';
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.z === 'reset') { chart.setOption(option, true); return; }
+      const geo = chart.getOption().geo[0];
+      const { min, max } = geo.scaleLimit || { min: 1, max: 8 };
+      const zoom = (geo.zoom || 1) * (btn.dataset.z === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP);
+      chart.setOption({ geo: [{ zoom: Math.min(max, Math.max(min, zoom)) }] });
+    });
+    el.appendChild(bar);
+  }
+
   function mountCharts(options, clicks = {}) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     main.querySelectorAll('[data-chart]').forEach((el) => {
@@ -84,6 +104,7 @@
       chart.setOption(reduce ? { ...option, animation: false } : option);
       const handler = CLICK_HANDLERS[clicks[el.dataset.chart]];
       if (handler) chart.on('click', handler);
+      if (option.geo) addMapControls(el, chart, option);
       charts = [...charts, chart];
     });
   }
